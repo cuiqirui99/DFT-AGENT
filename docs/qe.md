@@ -5,6 +5,23 @@ The form controls below are in **Settings → Classic workbench**.
 
 DFT Agent can prepare and run Quantum ESPRESSO on a Slurm cluster. You need an SSH account and compute allocation. A VASP license is not required.
 
+## Command line
+
+After [setup](install.md#command-line) verifies QE, use the same connection
+name to install the UPFs for your elements. For example, with a silicon CIF
+and a signed-in Codex CLI, run these commands in order. Review the plan
+before `prepare` and the inputs before `watch`.
+
+```text
+dft-agent qe pseudos --cluster "My cluster" --elements Si
+dft-agent plan Si.cif "Calculate a PBE SCF and total DOS" --engine qe --cluster "My cluster" --provider codex --output si.json
+dft-agent prepare Si.cif runs/si-qe --cluster "My cluster" --plan si.json
+dft-agent watch runs/si-qe
+```
+
+The software check uses a separate test library. The first command records
+the selected UPFs for your calculations. By default it uses SSSP PBE.
+
 ## Connect
 
 Choose **Quantum ESPRESSO** at the top of the app, then open **Cluster setup**. Enter your SSH address, remote run folder, partition and account. Add the environment commands provided by your cluster. VASP and QE settings are saved separately; switching engines leaves existing runs unchanged.
@@ -90,9 +107,13 @@ The planner also reads QE's own documentation for the version the environment ru
 
 After a stage finishes, open **Continue this task**, enter **What next?** and click **Plan next step**. Review the response, then use **Prepare next step** to create a new run. Submit that run after checking its inputs. The model receives verified results and their settings; planning alone submits nothing.
 
-The current integration targets relaxation, SCF, bands, DOS, projected DOS, charge density, magnetism, SOC, DFT+U, hybrid functionals, phonons and NEB. Acceptance is tracked per workflow; installing the full QE suite does not mean every QE package is available through the agent.
+The current integration targets relaxation, SCF, bands, DOS, projected DOS, charge density, magnetism, SOC, DFT+U, hybrid functionals, phonons, NEB and fixed-cell molecular dynamics. Acceptance is tracked per workflow; installing the full QE suite does not mean every QE package is available through the agent.
 
-The QE integration accepts PBE, LDA, PBEsol, HSE06 and PBE0. It checks method and UPF compatibility before submission. Hybrid forces require norm-conserving UPFs. Hybrid SCF runs default to `conv_thr` = 1e-6 Ry, QE's own default, because it also ends the outer exact-exchange loop: GaAs's exchange error levelled off near 1e-7 Ry, and a 1e-8 Ry threshold kept the run going until its 2-hour limit, while the gap had settled to 0.2 meV at 1e-6 Ry. Other runs keep 1e-8 Ry.
+The QE integration accepts PBE, LDA, PBEsol, HSE06 and PBE0. It checks method and UPF compatibility before submission. Hybrid forces require norm-conserving UPFs. Hybrid SCF runs default to `conv_thr` = 1e-6 Ry, QE's own default, because it also ends the outer exact-exchange loop: GaAs's exchange error levelled off near 1e-7 Ry, and a 1e-8 Ry threshold kept the run going until its 2-hour limit, while the gap had settled to 0.2 meV at 1e-6 Ry. Other static calculations keep 1e-8 Ry.
+
+Fixed-cell NVT and NVE dynamics use pw.x; hybrid MD and variable-cell MD are not supported. Specify the ensemble, temperature, duration and time step, then review the plan. Every MD step must satisfy the SCF threshold. See [Molecular dynamics](molecular-dynamics.md) for trajectory analysis and verified NVE continuation.
+
+When you add DOS or projected DOS, the agent keeps the preceding NSCF settings, or the SCF settings if there is no NSCF yet. For example, changing only the DOS energy step keeps the k-point mesh and cutoffs. Changing only `nbnd` reuses the SCF density and generates a new NSCF when the saved band count differs.
 
 Band, NSCF and DOS stages add empty bands, because pw.x gives an insulator only its occupied bands: the occupied count plus half as many, at least 8. An insulator's SCF adds a fifth, at least 4, so it reports a gap. The count uses each UPF's valence, recorded when the library is installed or listed for the bundled libraries; set `nbnd` to choose it yourself. Band and NSCF eigenvalues are converged to 1e-6 Ry (about 1e-5 eV), enough for plots, DOS and gaps; set `diago_thr_init` under `electrons` for tighter values. dos.x uses optimized tetrahedra on a three-dimensional mesh and a 0.14 eV Gaussian (`degauss` 0.01 Ry) on a layer, and runs on one MPI rank. A spin-polarized insulator uses a 0.027 eV Gaussian smearing, because pw.x accepts fixed occupations with two spins only for a fixed total moment.
 
@@ -118,7 +139,8 @@ The model plans with implemented tools and verified results. It cannot turn an u
 | Magnetism, SOC, DFT+U, hybrid SCF | Implemented with method and UPF checks |
 | Harmonic phonons and NEB | Implemented; includes full dispersion and endpoint checks |
 | Electron–phonon coupling, EPW and superconductivity | See [methods and acceptance scope](qe-superconductivity.md) |
-| Molecular dynamics, linear-response U, dielectric and optical response | Not integrated |
+| Molecular dynamics | Fixed-cell NVT and NVE; see [Molecular dynamics](molecular-dynamics.md) |
+| Linear-response U, dielectric and optical response | Not integrated |
 | TDDFPT, magnons, EELS, X-ray spectra and ballistic conductance | Not integrated |
 | NMR/EPR, GW/BSE, Koopmans methods and thermal transport | Not integrated; some routes require external packages |
 

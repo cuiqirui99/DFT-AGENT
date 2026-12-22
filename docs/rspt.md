@@ -1,6 +1,6 @@
 # RSPt
 
-RSPt joins the project and chat workflow in version 0.5.0.
+Use RSPt through the project and chat workflow in version 0.5.1.
 Use a cluster installation of RSPt; its source, program and manual are not bundled or downloaded by DFT Agent.
 
 ## Set up
@@ -11,6 +11,23 @@ Use a cluster installation of RSPt; its source, program and manual are not bundl
 4. Check the environment before submitting a calculation.
 
 The RSPt installation must contain `rspt`, `symt`, `atom`, `cub` and `stick` in the same binary directory. The calculation host also needs Python 3 and `make`. No pseudopotential library is required. The app submits through Slurm or PBS, using the same connection and resource review as the other engines.
+
+## Command line
+
+Start with an existing RSPt installation and a [saved cluster](install.md#command-line).
+For a silicon example, supply a local `Si.cif` and sign in to Codex. Check the
+plan before preparing the files, then review `symt.inp` and `rspt-input.json`
+before running the last command.
+
+```text
+dft-agent setup "My cluster" --status --require rspt
+dft-agent plan Si.cif "Use RSPt for nonmagnetic insulating silicon. Run PBE SCF followed by bands and total DOS." --engine rspt --cluster "My cluster" --provider codex --output si-rspt.json
+dft-agent prepare Si.cif runs/si-rspt --cluster "My cluster" --plan si-rspt.json
+dft-agent watch runs/si-rspt
+```
+
+The first command reads saved results. Omit `--status` to check the cluster
+again. If RSPt is missing, the cluster administrator or the user must supply it.
 
 ## Use in chat
 
@@ -27,6 +44,30 @@ You can revise the plan before submission:
 The supported tasks are fixed-geometry SCF, bands, total DOS and exchange with PBE, PBEsol or LDA. SCF and total DOS also support DFT+U; fixed-potential SPTF is a separate DMFT task. Magnetic moments share one spin axis; up/down seeds can describe ferromagnetic or specified antiferromagnetic arrangements. Seed magnitudes are not constrained moments. Bands combine both spin channels; DOS is the total density of states.
 
 The Agent asks about missing magnetic arrangements. Relaxation, canted magnetic textures and projected spectra are not exposed by this adapter yet. The adapter does not support DFT+U band structures, DFT+U exchange or real-frequency DMFT spectra. A workflow can first relax the structure with another engine, then pass that structure to RSPt. Charge density and wavefunctions are not transferred between different engines.
+
+## Review inputs and run
+
+After the plan is ready, open the RSPt step under **Tasks** and click
+**Prepare inputs**. The review shows the saved settings for each stage and
+the resources allocated to its job.
+
+| What to review | Where it is used |
+| --- | --- |
+| Structure, spin axis, SOC, angular cutoff and muffin-tin radius choice | `symt.inp` describes the cell, sites and native input setup. |
+| Functional, k-point mesh, smearing, energy tolerance and density tolerance (`fsq`) | `rspt-input.json` records the settings used by the stage runner. |
+| Band path, DOS range or exchange settings | The selected stage's parameters define the requested output. |
+| Nodes, MPI tasks, CPUs per task and time limit | The job resources shown beside the input review. Memory is shown when configured. |
+
+Request parameter changes in chat, then prepare and review the revised inputs.
+Tick **I reviewed the inputs and resources.** and click **Submit** when ready.
+The app uploads the inputs, submits a Slurm or PBS job and uses your installed
+RSPt tools to build the native working files. It runs SCF until the reviewed
+energy and density criteria are met, then starts the dependent bands, DOS or
+exchange stages from the accepted state.
+
+Follow the job under **Structures and runs → Calculations**. Open **Program
+output** for the native logs, or select the run under **Attach results** to
+ask about its tables and plots. [Project controls](quickstart.md#5-follow-results-and-continue).
 
 ## Results and continuation
 

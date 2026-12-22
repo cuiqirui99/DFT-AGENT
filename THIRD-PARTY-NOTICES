@@ -1,4 +1,4 @@
-THIRD-PARTY NOTICES — DFT Agent 0.5.0
+THIRD-PARTY NOTICES — DFT Agent 0.5.1
 
 Third-party components retain their own licenses. The DFT Agent Free Use License
 does not replace them. Full license texts, copyrights and notices are in the
@@ -10,11 +10,14 @@ License choices and source availability
 --------------------------------------
 ASE 3.29.0 is used under LGPL-2.1-or-later. Its source modules are supplied
 separately from the application archive so users can modify and replace them.
+The Windows build also uses Paramiko 4.0.0 under LGPL-2.1, with its Python
+modules supplied outside the compiled archive for replacement.
 See LGPL_REPLACEMENT.md and THIRD-PARTY-SOURCES.md.
 
 For dual-licensed components we select: BSD for bibtexparser; MIT for JSZip;
 MIT for orjson where offered (its MPL-covered components remain MPL-2.0);
 BSD-2-Clause for packaging; MIT for sniffio; the FreeType License for FreeType.
+The BSD-3-Clause option is selected for cryptography.
 Other component-specific terms still apply.
 
 Portions of this software are copyright © 1996–2026 The FreeType Project
@@ -33,6 +36,31 @@ PORMAKE coordinate data retain their MIT notice in licenses/pormake/LICENSE.txt.
 Streamlit frontend dependencies and fonts retain the complete upstream notices
 in licenses/streamlit-1.66.1/. Its NOTICES file covers 411 dependency entries.
 Matplotlib fonts retain the DejaVu and STIX licenses.
+
+Windows components
+------------------
+The Windows beta uses the following additional dependencies. License texts
+from their exact upstream wheels and source archives are included in licenses/.
+
+Paramiko 4.0.0 — LGPL-2.1
+bcrypt 5.1.0 — Apache-2.0
+cryptography 51.0.1 — BSD-3-Clause option selected; bundled OpenSSL 4.1.1 Apache-2.0 notice included
+PyNaCl 1.6.2 — Apache-2.0; libsodium ISC notice included
+cffi 2.1.1 — MIT-0; bundled libffi MIT notices included
+invoke 3.0.3 — BSD-2-Clause
+pycparser 3.12 — BSD-3-Clause
+pythonnet 3.2.1 — MIT
+clr_loader 0.3.1 — MIT
+pywin32-ctypes 0.2.3 — BSD-3-Clause
+colorama 0.4.6 — BSD-3-Clause
+watchdog 6.0.0 — Apache-2.0
+pefile 2024.8.26 — MIT; build-time dependency
+
+pywebview 6.2.1 includes Microsoft WebView2 SDK 1.0.3856.49 interop and
+loader DLLs. Their Microsoft BSD license and complete dependency notices are
+in licenses/Microsoft.Web.WebView2-1.0.3856.49/.
+The Microsoft Edge WebView2 browser runtime is installed separately and
+retains its own Microsoft terms.
 
 External databases and engines
 ------------------------------

@@ -1,0 +1,2 @@
+OpenSSL 4.1.1 is identified in the cryptography 51.0.1 Windows x64 wheel.
+License source: https://github.com/openssl/openssl/blob/openssl-4.1.1/LICENSE.txt

@@ -2,11 +2,12 @@
 
 ## 1. Install and create a project
 
-Download [v0.5.0](https://github.com/cuiqirui99/DFT-AGENT/releases/tag/v0.5.0),
-open the Mac `.dmg`, drag **DFT Agent** to Applications, and launch it.
-Python and model SDKs are included. The app is not notarized, so you allow
-its first launch under **System Settings → Privacy & Security**; see
-[Installation help](install.md#desktop-app).
+Choose your installer from [v0.5.1](https://github.com/cuiqirui99/DFT-AGENT/releases/tag/v0.5.1).
+On Mac, open the `.dmg`, drag **DFT Agent** to Applications, and launch it.
+Allow its first launch under **System Settings → Privacy & Security**.
+On Windows, run the **Windows x64 beta** `.exe` installer and open DFT Agent
+from the Start menu. Python and model SDKs are included.
+[Installation help](install.md#desktop-app) · [Windows beta setup](windows.md).
 
 Click **Create your first project**, enter a name, then **Create project**.
 Each project has its own conversations, files and calculations. Use
@@ -46,6 +47,17 @@ The authenticated session is reused by later actions and background workers.
 Codes are not saved. If the session expires, return to
 **Connections → Cluster**, sign in again, then reconnect the affected task.
 
+You can also configure a saved connection from the [bundled CLI](install.md#command-line):
+
+```text
+dft-agent setup "My cluster" --provider codex --install-missing --require vasp python
+```
+
+This uses your installed, signed-in Codex CLI and needs no desktop clicks.
+Omit `--provider` to use a connected model, or the built-in rules when none is
+available. Setup discovers existing software and allows supported missing
+open-source programs to be installed; `--require` still requires passed checks.
+
 After sign-in the app sets the cluster up by itself. It reads the cluster
 read-only, and the connected model judges the scheduler, the partition and
 account, and the module or program for each code. The app then submits a short
@@ -63,9 +75,12 @@ one and shows an **Install** button. Each installation runs one job in your
 cluster account and storage, then a small test. Tick **Install missing
 open-source software automatically** to skip the question; automatic
 installation needs a storage quota that the app can read.
-VASP and RSPt use your own installation. If the app does not find it, enter the
-path to the program under **Connections → Software**; VASP also needs your
-licensed POTCAR folder, which you enter there when it is not found.
+VASP and RSPt use your own installation. Detection checks modules and existing
+directories for VASP and its licensed PAW library; a manually entered path
+under **Connections → Software** remains supported. Before submission, all
+required potentials must be available in one library.
+[POTCAR selection](install.md#vasp-potentials).
+If RSPt is not found, enter its program path under **Connections → Software**.
 
 If the automatic setup does not suit your cluster, use **Manual setup** under
 **Connections → Software** to add or change an environment. **Connections →
@@ -87,6 +102,10 @@ Check progress with **Check the build**.
    The engine belongs to each step, so one project can combine supported codes.
 4. Click **Prepare inputs**. Review the generated inputs and resources.
 5. Tick **I reviewed the inputs and resources.** and click **Submit**.
+
+For RSPt, check each stage's k-point mesh, spin and SOC settings, convergence
+thresholds and allocated resources. The input viewer includes `symt.inp` and
+the recorded parameters used by the runner. [RSPt inputs and workflow](rspt.md#review-inputs-and-run).
 
 Planning and preparing inputs do not submit a calculation. Each submitted
 attempt keeps its inputs and history; revising a task does not overwrite an

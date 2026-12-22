@@ -4,7 +4,9 @@ UppASD simulates classical spins from a supplied spin Hamiltonian. DFT Agent can
 
 ## Set up
 
-Connect your cluster. After sign-in the app looks for an existing UppASD. When it is missing, **Connections → Software** offers **Install** for it, or you can tick **Install missing open-source software automatically**, which installs it when the app can read your storage quota. The app then fetches the pinned UppASD 6.0.2 source release, builds it in your own directory without administrator access and runs a small test. It checks the GNU compilers, CMake and BLAS/LAPACK first. If these are missing, load the required cluster modules in the UppASD installer under **Connections → Cluster → Advanced installation**. The installer accepts Linux x86_64 and ARM64 clusters; the build has been tested on Linux ARM64 only.
+Connect your cluster. After sign-in the app looks for an existing UppASD. When it is missing, **Connections → Software** offers **Install** for it, or you can tick **Install missing open-source software automatically**, which installs it when the app can read your storage quota. The app then fetches the pinned UppASD 6.0.2 source release, builds it in your own directory without administrator access and runs a small test. It checks the GNU compilers, CMake and BLAS/LAPACK first. If these are missing, load the required cluster modules in the UppASD installer under **Connections → Cluster → Advanced installation**. The installer accepts Linux x86_64 and ARM64 clusters.
+
+Managed builds and their smoke tests have passed on both architectures. The x86_64 result covers installation and the small spin test; the broader workflow checks were run on ARM64.
 
 You can also add an existing executable under **Manual setup**, with a command such as `srun /path/to/sd`. The executable may be named `sd.f95`. Use one node and one task; set CPU threads through **CPUs per task**. Check the environment before submission.
 

@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.5.1 — 2026-12-22
+
+- Run `setup` from the command line to register a new cluster or use a saved connection and check its programs. Use `--provider codex --install-missing` with a signed-in Codex CLI to configure software without desktop clicks. Without `--provider`, setup uses a connected model or the built-in rules. With `--save-password`, the terminal prompts for the SSH password and saves it in the system credential store. Python selection now tests NumPy linear algebra and prefers environments with SciPy. Use `--install-missing` to allow a separate environment or `--no-install-missing` to disable automatic installation.
+- Make `--workdir` optional for a new CLI connection. Preserve explicit and saved folders; otherwise check personal writable locations and storage quotas, prefer existing workspaces, and use anonymous candidate details with a connected model when needed. Try `$HOME/dft-agent` last; manual selection remains available.
+- Find existing installations even when their build records are long or nested under another work folder. When the model retries a failed program, keep the launch settings of programs that already passed.
+- Resume interrupted setup checks and installations with the same software options and existing jobs. Different software settings are rejected while setup is unfinished.
+- Reuse a verified environment with `prepare --cluster`. VASP `task --cluster` and `prepare --cluster` can also use a detected installation matching the saved configuration, without marking it verified or changing `--require`. Prepare a Python script with `--task python` and name the output files to collect with `--output`.
+- Test an existing VASP installation with the cluster’s POTCARs. The silicon check needs the selected Si potential; real materials are checked against their own required POTCAR labels. If an automatically selected build fails its test, try other existing builds and remember the one that works. An explicit VASP path stays selected.
+- Find existing PAW libraries, including those without Si, through environment variables, VASP modules and user or site directories. Check every potential required by the structure before submission. Only the first stage with an automatically selected PBE library may switch to another detected PBE library containing the full set; keep that choice for later stages. Preserve explicit paths, never mix or download POTCARs, and require no separate license file or confirmation.
+- Reuse installed library files that match the catalog. If MPI fails to start during an automatic Slurm check, test the same program with `mpirun` before selecting it.
+- Keep the requested Quantum ESPRESSO grid and cutoffs when adding a DOS or projected DOS stage. Changing the number of empty bands alone reuses the SCF density.
+- Use the same model CLI selection in the terminal and desktop when multiple versions are installed.
+- Allow more time to load prerequisites for hidden modules such as SIESTA. A timeout alone no longer triggers a new installation.
+- Use SFTP for compatible Paracloud transfers on macOS, with a fallback for older servers.
+- Resume result collection after a connection failure even if the scheduler has since cleared its accounting record. VASP, Quantum ESPRESSO and the other engine workflows retain the confirmed final job state and recover the original results.
+- Reject a Wannier90 software check that times out or is terminated after printing its version.
+- Reject an invalid final RSPt energy, Fermi level or density residual instead of accepting an earlier valid value. Check both self-energy residuals when RSPt reports separate Matsubara and real-axis values.
+- Write the RSPt exchange, DFT+U and DMFT helper scripts as UTF-8 with Linux line endings on Windows.
+- Show the RSPt input review's actual stage parameters and job resources, and fix the model menu popover.
+- Provide a Windows x64 beta installer alongside the stable macOS Apple Silicon app, with installation and RSPt workflow instructions.
+
+[Validation](docs/validation-0.5.1.md).
+
 ## 0.5.0 — 2026-11-10
 
 - Set up cluster software automatically after a sign-in. The app probes the cluster read-only: scheduler commands and their versions, partitions, the module listing, compilers, MPI, glibc and storage. From that raw output a connected model judges the scheduler (Slurm, PBS, LSF or SGE), the partition and account, and one entry per program: its module, load commands and version command, or an installation route. The code checks the judgement and runs its load commands, and the version command where a program has one, on the login node. It then submits a short test job for VASP, Quantum ESPRESSO, ABINIT, CP2K, Elk, SIESTA, LAMMPS and UppASD and reads its state, and checks Python, Wannier90 and RSPt on the login node. Only a passed check marks a program verified. What fails goes back to the model with its output, a bounded number of times, and the first finished test job confirms the scheduler. Jobs are submitted with the app's own Slurm or PBS commands; the command templates in the judgement are checked and stored, not run. The automatic setup starts only within an hour of a sign-in or a successful connection test; for a cluster saved by an earlier version, Connections → Software asks the user to press Test connection first.

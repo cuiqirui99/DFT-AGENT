@@ -1,6 +1,6 @@
 # Notices
 
-DFT Agent 0.5.0 is distributed under the [DFT Agent Free Use License](LICENSE), copyright 2026 Qirui Cui. The application source tree is not included. Runtime helpers and generated job scripts remain available where execution requires them. Earlier MIT-licensed releases retain their original terms; see LICENSE-MIT-PREVIOUS.txt. Third-party components retain the licenses listed in THIRD-PARTY-NOTICES.
+DFT Agent 0.5.1 is distributed under the [DFT Agent Free Use License](LICENSE), copyright 2026 Qirui Cui. The application source tree is not included. Runtime helpers and generated job scripts remain available where execution requires them. Earlier MIT-licensed releases retain their original terms; see LICENSE-MIT-PREVIOUS.txt. Third-party components retain the licenses listed in THIRD-PARTY-NOTICES.
 
 VASP and POTCAR are not included. Use your own licensed installation and follow its terms.
 

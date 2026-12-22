@@ -1,0 +1,6 @@
+Microsoft.Web.WebView2 1.0.3856.49
+https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3856.49
+
+License and notices copied from the NuGet package. WebView2 DLL bytes bundled
+with pywebview 6.2.1 match this SDK. The Edge WebView2 browser runtime is
+installed separately on Windows.

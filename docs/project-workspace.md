@@ -91,12 +91,18 @@ Create a project. The empty conversation shows three steps.
    cluster's own prompt and a code field; the signed-in session stays open in a
    private multiplexing socket for about eight hours of activity, so later
    commands and detached job monitors reuse it without another code. After the
-   connection test the work folder defaults to `~/dft-agent` and the scheduler
-   is detected. The app then reads partitions, modules, VASP executables, POTCAR
+   connection test an explicit or saved work folder is kept; otherwise the app
+   checks personal writable locations and storage quotas, preferring existing
+   workspaces and trying `$HOME/dft-agent` last. A connected model can help
+   choose among similar candidates using anonymous details. You can set the
+   folder yourself. The scheduler is detected, and the app reads partitions,
+   modules, VASP executables, POTCAR
    folders and `pw.x` from the login node and creates default VASP and QE
    environments; it asks only for what it could not find, for example the
    POTCAR folder. **Sign in through a terminal instead** remains available for
    unusual login flows, and **Software** still allows manual environments.
+   [CLI setup](install.md#command-line) also accepts just `--host` and `--user`
+   for a new connection; `--workdir` is optional.
 3. **Task.** Import a structure in **Files** (or let the model use a project
    file) and describe the calculation. A workflow is created and its first step
    is planned immediately; the step card under the conversation shows the plan,
